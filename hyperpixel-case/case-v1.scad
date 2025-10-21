@@ -7,7 +7,7 @@
  * - 2.1" round HyperPixel Touch
  * - Raspbery Pi Zero 2
  * - Adafruit 1200mAh 3.7v LiPo
- * - Adafruit 1430 LiPo charger
+ * - Lipo Amigo Pro charger/power adaptor from Pimoroni
  * - 4x 5mm 2.5mm dia button head self tapping screws (fixes USB charger PCB to insert)
  * - 4x 18mm ?mm dia countersunk bolts (holds everything together)
  *
@@ -37,7 +37,7 @@ separatorZ = 2;
 
 pcbX = 31;
 pcbY = 69;
-pcbZ = 14;
+pcbZ = 12.5;
 pcbPosX = -1;
 pcbPosY = 0;
 pcbScrewX = 11.5;
@@ -49,24 +49,30 @@ pcbScrewHeadZ = 2.5;
 displayZ = 4;
 
 usbPcbScrewLength = 5;
-usbPcbX = 21;
-usbPcbY = 20;
+usbPcbX = 35.2;
+usbPcbY = 23;
 usbPcbZ = separatorZ + pcbZ - usbPcbScrewLength;
+usbPcbVoidX = 24;
+usbPcbVoidY = 12;
 usbPcbPosX = (separatorD / 2) - (usbPcbX / 2);
 usbPcbPosY = 0;
 usbPcbPosZ = ((separatorZ + pcbZ) - usbPcbZ) / 2;
-usbPcbScrewX = 7.5;
-usbPcbScrewY = 7;
-usbPcbScrewDiameter = 2.2;
+usbPcbScrewX = 15;
+usbPcbScrewY = 9;
+usbPcbScrewDiameter = 2;
+usbSupportX = 4.5;
+usbSupportY = 4.5;
+usbSupportZ = 3.5;
+usbPcbHeight = 8;
 
 usbX = edgeRadius * 2;
 usbY = 12;
 usbZ = 8;
 usbXPos = (innerDiameter + edgeRadius) / 2;
 usbYPos = 0;
-usbZPos = usbPcbPosZ;
+usbZPos = usbPcbPosZ - 4;
 
-piSupportZ = 2;
+piSupportZ = 9.5;
 piSupportD = pcbScrewDiameter + 4;
 piSupportPosZ = -((separatorZ + pcbZ) / 2) + separatorZ + (piSupportZ / 2);
 
@@ -75,11 +81,11 @@ cableVoidY = (separatorD - usbPcbY) / 2;
 cableVoidPosX = ((pcbX + cableVoidX) / 2) + pcbPosX;
 cableVoidPosY = (pcbY - cableVoidY) / 2;
 
-insertZ = separatorZ + pcbZ + displayZ;
+insertZ = separatorZ + usbPcbHeight + pcbZ + displayZ;
 upperVoidZ = usbPcbZ;
 upperVoidPosZ = (separatorZ + pcbZ - upperVoidZ) / 2;
 
-overallZ = baseZ + batteryZ + separatorZ + pcbZ + displayZ;
+overallZ = baseZ + batteryZ + separatorZ + usbPcbHeight + pcbZ + displayZ;
 
 pcbScrewHeadOffsetZ = - (overallZ / 2) + 0.5;
 
@@ -91,7 +97,7 @@ module case() {
         union() {
             translate([0, 0, -(edgeRadius/2)]) cylinder(h=overallZ - edgeRadius, d=outerDiameter, center=true);
             translate([0, 0, (overallZ / 2) - edgeRadius]) 
-                rotate_extrude() translate([innerDiameter / 2,0,0]) circle(edgeRadius, center = true);
+                rotate_extrude() translate([innerDiameter / 2,0,0]) circle(edgeRadius);
         }
         
         // Interior void
@@ -111,9 +117,8 @@ module case() {
         translate([pcbScrewX, pcbScrewY, pcbScrewHeadOffsetZ]) cylinder(h=pcbScrewHeadZ, d1=pcbScrewHeadDiameter, d2=pcbScrewDiameter, center=true);
         
         // USB socket
-        // TODO needs dropping down
         translate([usbXPos , usbYPos, usbZPos]) cube([usbX, usbY, usbZ], center=true);
-        
+
     }
 }
 
@@ -128,12 +133,12 @@ module insert() {
                 // Void for PCB and Pi
                 translate([pcbPosX, pcbPosY, separatorZ / 2]) cube([pcbX, pcbY + 10, pcbZ], center=true);
         
-                // Void for USB charger PCB
-                translate([usbPcbPosX, usbPcbPosY, usbPcbPosZ]) cube([usbPcbX, usbPcbY, usbPcbZ], center = true);
-        
+                // Voids for USB charger PCB
+                translate([usbPcbPosX, usbPcbPosY, usbPcbPosZ]) cube([usbPcbX, usbPcbVoidY, usbPcbZ], center = true);
+                translate([usbPcbPosX, usbPcbPosY, usbPcbPosZ]) cube([usbPcbVoidX, usbPcbY, usbPcbZ], center = true);
+                translate([usbPcbPosX, usbPcbPosY, usbPcbPosZ + (usbPcbHeight / 2)]) cube([usbPcbX, usbPcbY, usbPcbZ], center = true);
+                
                 // Fixing holes for USB charger PCB
-                translate([usbPcbPosX - usbPcbScrewX, usbPcbPosY - usbPcbScrewY, usbPcbPosZ]) cylinder(h=overallZ, d=usbPcbScrewDiameter, center=true);
-                translate([usbPcbPosX - usbPcbScrewX, usbPcbPosY + usbPcbScrewY, usbPcbPosZ]) cylinder(h=overallZ, d=usbPcbScrewDiameter, center=true);
                 translate([usbPcbPosX + usbPcbScrewX, usbPcbPosY - usbPcbScrewY, usbPcbPosZ]) cylinder(h=overallZ, d=usbPcbScrewDiameter, center=true);
                 translate([usbPcbPosX + usbPcbScrewX, usbPcbPosY + usbPcbScrewY, usbPcbPosZ]) cylinder(h=overallZ, d=usbPcbScrewDiameter, center=true);
         
